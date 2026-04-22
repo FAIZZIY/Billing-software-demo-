@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>Product Management</title>
+
+    <!-- 🔥 Barcode Library -->
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode"></script>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+        }
+
+        .header {
+            background: #1e40af;
+            color: white;
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .header button {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .save { background: #22c55e; color: white; }
+        .new { background: #3b82f6; color: white; }
+
+        .container {
+            display: grid;
+            grid-template-columns: 3fr 1.2fr;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .left {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        label {
+            font-weight: 600;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 8px;
+            margin-top: 5px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+
+        .full {
+            grid-column: span 3;
+        }
+
+        /* TABLE */
+        #productTable td, #productTable th {
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+            text-align: center;
+        }
+
+        #productTable tr:hover {
+            background: #f1f5f9;
+        }
+
+        /* PREVIEW */
+        #previewCard {
+            position: sticky;
+            top: 20px;
+        }
+
+        #previewCard h3 {
+            color: #1e40af;
+        }
+
+        .section {
+            margin-bottom: 10px;
+        }
+
+        .divider {
+            margin: 10px 0;
+            border-top: 1px solid #ddd;
+        }
+
+        .print-btn {
+            width: 100%;
+            padding: 10px;
+            background: #1e40af;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body onload="loadProducts()">
+
+<div class="header">
+    <h2>📦 Product Management</h2>
+    <button onclick="addProduct()" class="save">Save Product</button>
+</div>
+
+<div class="container">
+
+<div class="left">
+
+<form id="productForm">
+<div class="card grid">
+
+    <div>
+        <label>Category</label>
+        <input type="text" name="category">
+    </div>
+
+    <div>
+        <label>Unique Code</label>
+        <input type="text" name="uniqueCode">
+    </div>
+
+    <div>
+        <label>Item Code</label>
+        <input type="text" name="itemCode">
+    </div>
+
+    <div class="full">
+        <label>Item Name</label>
+        <input type="text" name="name">
+    </div>
+
+    <div>
+        <label>Stock Quantity</label>
+        <input type="number" name="stockQty">
+    </div>
+
+    <div>
+        <label>Low Stock Alert</label>
+        <input type="number" name="lowStock">
+    </div>
+
+    <div>
+        <label>Purchase Price</label>
+        <input type="number" name="purchasePrice">
+    </div>
+
+    <div>
+        <label>Selling Price</label>
+        <input type="number" name="sellingPrice">
+    </div>
+
+    <div>
+        <label>Tax (%)</label>
+        <input type="number" name="tax">
+    </div>
+
+    <div>
+        <label>Unit</label>
+        <select name="unit">
+            <option>Piece</option>
+            <option>Kg</option>
+            <option>Liter</option>
+        </select>
+    </div>
+
+    <div class="full">
+        <label>Description</label>
+        <input type="text" name="description">
+    </div>
+
+</div>
+</form>
+
+<!-- PRODUCT TABLE -->
+<div class="card">
+<h3>📋 Product List</h3>
+<table id="productTable" style="width:100%;">
+<thead style="background:#1e40af;color:white;">
+<tr>
+<th>ID</th>
+<th>Name</th>
+<th>Price</th>
+<th>Stock</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+</div>
+
+</div>
+
+<!-- RIGHT PREVIEW -->
+<div class="card" id="previewCard">
+
+<h3>🧾 Product Preview</h3>
+
+<div class="section">
+<b>Name:</b> <span id="p_name">-</span><br>
+<b>Category:</b> <span id="p_category">-</span><br>
+<b>Unique Code:</b> <span id="p_unique">-</span><br>
+<b>Item Code:</b> <span id="p_item">-</span>
+</div>
+
+<div class="divider"></div>
+
+<div class="section">
+<b>Purchase:</b> ₹ <span id="p_purchase">0</span><br>
+<b>Selling:</b> ₹ <span id="p_price">0</span><br>
+<b>Tax:</b> <span id="p_tax">0</span>%<br>
+<b>Total:</b> ₹ <span id="p_total">0</span>
+</div>
+
+<div class="divider"></div>
+
+<div class="section">
+<b>Stock:</b> <span id="p_stock">0</span><br>
+<b>Low Alert:</b> <span id="p_low">0</span>
+</div>
+
+<div class="divider"></div>
+
+<h4>🔳 Barcode</h4>
+<svg id="barcode"></svg>
+
+<br><br>
+<button class="print-btn" onclick="printLabel()">🖨 Print Label</button>
+
+</div>
+
+</div>
+
+<script>
+
+// SAVE
+function addProduct() {
+    const product = {
+        name: document.querySelector('[name="name"]').value,
+        sellingPrice: +document.querySelector('[name="sellingPrice"]').value || 0,
+        purchasePrice: +document.querySelector('[name="purchasePrice"]').value || 0,
+        stockQty: +document.querySelector('[name="stockQty"]').value || 0,
+        category: document.querySelector('[name="category"]').value,
+        itemCode: document.querySelector('[name="itemCode"]').value,
+        uniqueCode: document.querySelector('[name="uniqueCode"]').value,
+        lowStock: +document.querySelector('[name="lowStock"]').value || 0,
+        tax: +document.querySelector('[name="tax"]').value || 0,
+        unit: document.querySelector('[name="unit"]').value,
+        description: document.querySelector('[name="description"]').value
+    };
+
+    fetch("http://localhost:8080/api/products", {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify(product)
+    }).then(()=> {
+        alert("Saved!");
+        loadProducts();
+    });
+}
+
+// LOAD
+function loadProducts(){
+    fetch("http://localhost:8080/api/products?"+Date.now())
+    .then(r=>r.json())
+    .then(data=>{
+        let tb=document.querySelector("#productTable tbody");
+        tb.innerHTML="";
+        data.reverse().forEach(p=>{
+            tb.innerHTML+=`<tr>
+                <td>${p.id}</td>
+                <td>${p.name}</td>
+                <td>₹${p.sellingPrice}</td>
+                <td>${p.stockQty}</td>
+            </tr>`;
+        });
+    });
+}
+
+// PREVIEW
+function updatePreview(){
+    let name = document.querySelector('[name="name"]').value || "-";
+    let category = document.querySelector('[name="category"]').value || "-";
+    let unique = document.querySelector('[name="uniqueCode"]').value || "-";
+    let item = document.querySelector('[name="itemCode"]').value || "-";
+
+    let purchase = +document.querySelector('[name="purchasePrice"]').value || 0;
+    let price = +document.querySelector('[name="sellingPrice"]').value || 0;
+    let tax = +document.querySelector('[name="tax"]').value || 0;
+
+    let stock = +document.querySelector('[name="stockQty"]').value || 0;
+    let low = +document.querySelector('[name="lowStock"]').value || 0;
+
+    let total = price + (price * tax / 100);
+
+    p_name.innerText=name;
+    p_category.innerText=category;
+    p_unique.innerText=unique;
+    p_item.innerText=item;
+    p_purchase.innerText=purchase;
+    p_price.innerText=price;
+    p_tax.innerText=tax;
+    p_total.innerText=total.toFixed(2);
+    p_stock.innerText=stock;
+    p_low.innerText=low;
+
+    if(unique!="-"){
+        JsBarcode("#barcode", unique);
+    }
+}
+
+// AUTO UPDATE
+document.querySelectorAll("input,select").forEach(el=>{
+    el.addEventListener("input",updatePreview);
+});
+
+// PRINT
+function printLabel(){
+    let w=window.open("");
+    w.document.write(document.getElementById("previewCard").innerHTML);
+    w.print();
+}
+
+</script>
+
+</body>
+</html>

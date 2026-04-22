@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Inventory Management</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            font-family: 'Segoe UI';
+            margin: 0;
+            background: #eef2f7;
+        }
+
+        .header {
+            background: #0f172a;
+            color: white;
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .header button {
+            padding: 8px 15px;
+            background: #22c55e;
+            border: none;
+            border-radius: 5px;
+            color: white;
+        }
+
+        .container {
+            padding: 20px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        .card {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        /* 🔥 CHART CARD */
+        .chart-card {
+            margin-top: 20px;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .chart-container {
+            height: 250px; /* 🔥 SMALL GRAPH */
+        }
+
+        .table-container {
+            margin-top: 20px;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        table {
+            width: 100%;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: center;
+        }
+
+        .status {
+            padding: 5px 10px;
+            border-radius: 20px;
+        }
+
+        .available { background: #dcfce7; }
+        .low-stock { background: #fee2e2; }
+        .out-stock { background: #fca5a5; }
+
+        .edit { background: #3b82f6; color: white; }
+        .delete { background: red; color: white; }
+
+        #popup {
+            display: none;
+            position: fixed;
+            top: 30%;
+            left: 40%;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+
+<body onload="loadInventory()">
+
+<div class="header">
+    <h2>📊 Inventory Dashboard</h2>
+    <button onclick="openAddForm()">+ Add Product</button>
+</div>
+
+<div class="container">
+
+<!-- DASHBOARD -->
+<div class="cards">
+    <div class="card">Total: <span id="totalProducts">0</span></div>
+    <div class="card">Low: <span id="lowStockCount">0</span></div>
+    <div class="card">Out: <span id="outStockCount">0</span></div>
+    <div class="card">Value: ₹ <span id="stockValue">0</span></div>
+</div>
+
+<!-- 🔥 SMALL GRAPH -->
+<div class="chart-card">
+    <h3>📊 Stock Overview</h3>
+    <div class="chart-container">
+        <canvas id="stockChart"></canvas>
+    </div>
+</div>
+
+<!-- TABLE -->
+<div class="table-container">
+<table id="inventoryTable">
+<thead>
+<tr>
+<th>Code</th>
+<th>Name</th>
+<th>Stock</th>
+<th>Price</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+</div>
+
+</div>
+
+<!-- POPUP -->
+<div id="popup">
+    <input id="newName" placeholder="Name"><br><br>
+    <input id="newPrice" placeholder="Price"><br><br>
+    <button onclick="saveNewProduct()">Save</button>
+</div>
+
+<script>
+
+let allProducts = [];
+let chart; // 🔥 prevent duplicate chart
+
+// LOAD
+function loadInventory() {
+
+    fetch("http://localhost:8080/api/products")
+    .then(res => res.json())
+    .then(data => {
+
+        allProducts = data;
+
+        displayProducts(data);
+        updateDashboard(data);
+        renderChart(data);
+
+        let lowItems = data.filter(p => p.stockQty <= p.lowStock);
+
+        if (lowItems.length > 0) {
+            alert("⚠ Low stock: " + lowItems.map(p => p.name).join(", "));
+        }
+    });
+}
+
+// DISPLAY
+function displayProducts(products) {
+
+    let tbody = document.querySelector("#inventoryTable tbody");
+    tbody.innerHTML = "";
+
+    products.forEach(p => {
+
+        let status = "Available";
+        let cls = "available";
+
+        if (p.stockQty === 0) {
+            status = "Out";
+            cls = "out-stock";
+        } else if (p.stockQty <= p.lowStock) {
+            status = "Low";
+            cls = "low-stock";
+        }
+
+        tbody.innerHTML += `
+        <tr>
+            <td>${p.itemCode}</td>
+            <td>${p.name}</td>
+            <td>${p.stockQty}</td>
+            <td>₹${p.sellingPrice}</td>
+            <td><span class="status ${cls}">${status}</span></td>
+            <td>
+                <button class="edit" onclick="editProduct(${p.id})">Edit</button>
+                <button class="delete" onclick="deleteProduct(${p.id})">Delete</button>
+            </td>
+        </tr>`;
+    });
+}
+
+// DASHBOARD
+function updateDashboard(products) {
+
+    totalProducts.innerText = products.length;
+
+    let low = 0, out = 0, value = 0;
+
+    products.forEach(p => {
+        value += p.sellingPrice * p.stockQty;
+
+        if (p.stockQty === 0) out++;
+        else if (p.stockQty <= p.lowStock) low++;
+    });
+
+    lowStockCount.innerText = low;
+    outStockCount.innerText = out;
+    stockValue.innerText = value;
+}
+
+// 🔥 SMALL GRAPH
+function renderChart(products) {
+
+    let names = products.map(p => p.name);
+    let stocks = products.map(p => p.stockQty);
+
+    if (chart) chart.destroy(); // prevent duplicate
+
+    chart = new Chart(document.getElementById("stockChart"), {
+        type: 'bar',
+        data: {
+            labels: names,
+            datasets: [{
+                label: 'Stock',
+                data: stocks
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false // 🔥 makes it fit small container
+        }
+    });
+}
+
+// DELETE
+function deleteProduct(id) {
+    fetch(`http://localhost:8080/api/products/${id}`, {
+        method: "DELETE"
+    }).then(() => loadInventory());
+}
+
+// EDIT
+function editProduct(id) {
+    alert("Edit feature next step");
+}
+
+// ADD
+function openAddForm() {
+    popup.style.display = "block";
+}
+
+function saveNewProduct() {
+
+    const product = {
+        name: newName.value,
+        sellingPrice: +newPrice.value,
+        stockQty: 1
+    };
+
+    fetch("http://localhost:8080/api/products", {
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify(product)
+    }).then(()=>{
+        popup.style.display="none";
+        loadInventory();
+    });
+}
+
+</script>
+
+</body>
+</html>

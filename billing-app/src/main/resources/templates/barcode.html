@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Barcode & Label Designer</title>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            background: #f4f6f9;
+        }
+
+        /* HEADER */
+        .header {
+            background: #111827;
+            color: white;
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .header button {
+            padding: 8px 14px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-left: 5px;
+        }
+
+        .generate { background: #22c55e; color: white; }
+        .print { background: #3b82f6; color: white; }
+
+        .container {
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        label {
+            font-weight: 600;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 8px;
+            margin-top: 5px;
+        }
+
+        /* PREVIEW */
+        .preview {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        .label-box {
+            border: 2px solid #000;
+            background: white;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .barcode {
+            font-size: 22px;
+            letter-spacing: 3px;
+            margin: 10px 0;
+        }
+
+        .price {
+            font-weight: bold;
+            color: green;
+        }
+
+        .small {
+            font-size: 12px;
+        }
+
+        .danger {
+            color: red;
+            font-size: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- 🔵 HEADER -->
+<div class="header">
+    <h2>🏷 Barcode & Label Designer</h2>
+    <div>
+        <button class="generate">Generate</button>
+        <button class="print" onclick="window.print()">🖨 Print</button>
+    </div>
+</div>
+
+<div class="container">
+
+<form>
+
+<!-- 🟢 LABEL DESIGN -->
+<div class="card">
+    <h3>1. Label Design & Customization</h3>
+
+    <div class="grid">
+
+        <div>
+            <label>Select Product</label>
+            <select>
+                <option>Auto Fetch from Inventory</option>
+            </select>
+        </div>
+
+        <div>
+            <label>Barcode Type</label>
+            <select>
+                <option>Code-128</option>
+                <option>EAN-13</option>
+                <option>Code-39</option>
+                <option>QR Code</option>
+            </select>
+        </div>
+
+        <div>
+            <label>SKU / Item Code</label>
+            <input type="text">
+        </div>
+
+        <div>
+            <label>Product Name</label>
+            <input type="text">
+        </div>
+
+        <div>
+            <label>MRP</label>
+            <input type="number">
+        </div>
+
+        <div>
+            <label>Selling Price</label>
+            <input type="number">
+        </div>
+
+        <div>
+            <label>Variant (Size/Color)</label>
+            <input type="text" placeholder="M / Red">
+        </div>
+
+        <div>
+            <label>Expiry Date</label>
+            <input type="date">
+        </div>
+
+        <div>
+            <label>Shop Name</label>
+            <input type="text">
+        </div>
+
+    </div>
+</div>
+<select>
+    <option th:each="p : ${products}"
+            th:value="${p.id}"
+            th:text="${p.name}">
+    </option>
+</select>
+<!-- 🟡 PRINT SETTINGS -->
+<div class="card">
+    <h3>2. Printer & Format Settings</h3>
+
+    <div class="grid">
+
+        <div>
+            <label>Printer Type</label>
+            <select>
+                <option>Thermal</option>
+                <option>Laser/Inkjet</option>
+            </select>
+        </div>
+
+        <div>
+            <label>Label Size</label>
+            <select>
+                <option>75mm x 35mm</option>
+                <option>2" x 1"</option>
+                <option>4" x 6"</option>
+            </select>
+        </div>
+
+        <div>
+            <label>Paper Format</label>
+            <select>
+                <option>A4 Sheet</option>
+                <option>Roll</option>
+            </select>
+        </div>
+
+    </div>
+</div>
+
+<!-- 🟠 INVENTORY WORKFLOW -->
+<div class="card">
+    <h3>3. Inventory & Printing Workflow</h3>
+
+    <div class="grid">
+
+        <div>
+            <label>Quantity</label>
+            <input type="number" value="1">
+        </div>
+
+        <div>
+            <label>Print Mode</label>
+            <select>
+                <option>Single Item</option>
+                <option>Batch Print</option>
+            </select>
+        </div>
+
+        <div>
+            <label>Auto Fetch Price</label>
+            <select>
+                <option>Yes</option>
+                <option>No</option>
+            </select>
+        </div>
+
+    </div>
+</div>
+
+<!-- 🔴 TECHNICAL -->
+<div class="card">
+    <h3>4. Scannability Settings</h3>
+
+    <div class="grid">
+
+        <div>
+            <label>Contrast</label>
+            <select>
+                <option>High (Recommended)</option>
+            </select>
+        </div>
+
+        <div>
+            <label>Quiet Zone</label>
+            <select>
+                <option>Auto (4mm)</option>
+            </select>
+        </div>
+
+        <div>
+            <label>SKU Mode</label>
+            <select>
+                <option>Unique</option>
+            </select>
+        </div>
+
+    </div>
+
+    <div class="danger">
+        ⚠ Ensure barcode has proper margin for scanner readability
+    </div>
+</div>
+
+</form>
+
+<!-- 🟣 LABEL PREVIEW -->
+<div class="card">
+    <h3>Label Preview</h3>
+
+    <div class="preview">
+
+        <div class="label-box">
+            <div><b>My Shop</b></div>
+            <div>Product Name</div>
+            <div class="barcode">|||| |||| ||||</div>
+            <div class="small">SKU12345</div>
+            <div class="price">₹ 499</div>
+            <div class="small">Exp: 12/2026</div>
+        </div>
+
+    </div>
+
+</div>
+
+</div>
+
+</body>
+</html>

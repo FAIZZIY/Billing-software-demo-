@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Customer Management</title>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+        }
+
+        /* HEADER */
+        .header {
+            background: #1e293b;
+            color: white;
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .header button {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .save { background: #22c55e; color: white; }
+        .new { background: #3b82f6; color: white; }
+
+        .container {
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+        }
+
+        .section-title {
+            margin-bottom: 10px;
+            font-weight: bold;
+            color: #1e293b;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 8px;
+            margin-top: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        textarea {
+            resize: none;
+        }
+
+        .full {
+            grid-column: span 3;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- 🔵 HEADER -->
+<div class="header">
+    <h2>👤 Customer Management</h2>
+    <div>
+        <button class="new">+ New</button>
+        <button class="save" type="submit" form="customerForm">💾 Save</button>
+    </div>
+</div>
+
+<div class="container">
+
+<form id="customerForm" action="/saveCustomer" method="post">
+
+    <!-- 🟢 BASIC INFO -->
+    <div class="card">
+        <div class="section-title">1. Basic Information</div>
+
+        <div class="grid">
+            <div>
+                <label>Customer / Company Name</label>
+                <input type="text" name="name">
+            </div>
+
+            <div>
+                <label>Customer Type</label>
+                <select name="type">
+                    <option>Individual</option>
+                    <option>Business</option>
+                    <option>Tenant</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Reference ID</label>
+                <input type="text" name="refId">
+            </div>
+
+            <div>
+                <label>Contact Person</label>
+                <input type="text" name="contactPerson">
+            </div>
+
+            <div>
+                <label>Email</label>
+                <input type="email" name="email">
+            </div>
+
+            <div>
+                <label>Phone</label>
+                <input type="text" name="phone">
+            </div>
+        </div>
+    </div>
+
+    <!-- 🟡 BILLING DETAILS -->
+    <div class="card">
+        <div class="section-title">2. Billing & Location</div>
+
+        <div class="grid">
+            <div class="full">
+                <label>Billing Address</label>
+                <textarea name="billingAddress"></textarea>
+            </div>
+
+            <div class="full">
+                <label>Shipping Address</label>
+                <textarea name="shippingAddress"></textarea>
+            </div>
+
+            <div>
+                <label>GST Number</label>
+                <input type="text" name="gst">
+            </div>
+
+            <div>
+                <label>Currency</label>
+                <select name="currency">
+                    <option>INR</option>
+                    <option>USD</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- 🟠 PAYMENT -->
+    <div class="card">
+        <div class="section-title">3. Credit & Payment</div>
+
+        <div class="grid">
+            <div>
+                <label>Payment Terms</label>
+                <select name="terms">
+                    <option>Due on Receipt</option>
+                    <option>Net 15</option>
+                    <option>Net 30</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Credit Limit</label>
+				<select name="customerId" id="customerSelect">
+				    <option value="">Select Customer</option>
+
+				    <option th:each="c : ${customers}"
+				            th:value="${c.id}"
+				            th:text="${c.name + ' - ' + c.phone}">
+				    </option>
+
+				</select>
+            </div>
+
+            <div>
+                <label>Preferred Payment</label>
+                <select name="paymentMethod">
+                    <option>UPI</option>
+                    <option>Bank Transfer</option>
+                    <option>Card</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Opening Balance</label>
+                <input type="number" name="openingBalance">
+            </div>
+        </div>
+    </div>
+
+    <!-- 🔵 ANALYTICS -->
+    <div class="card">
+        <div class="section-title">4. Notes & History</div>
+
+        <div class="grid">
+            <div class="full">
+                <label>Customer Notes</label>
+                <textarea name="notes"></textarea>
+            </div>
+        </div>
+    </div>
+
+    <!-- 🟣 AUTOMATION -->
+    <div class="card">
+        <div class="section-title">5. Automation</div>
+
+        <div class="grid">
+            <div>
+                <label>Tags</label>
+                <input type="text" placeholder="VIP, Wholesale">
+            </div>
+
+            <div>
+                <label>Recurring Profile</label>
+                <select>
+                    <option>None</option>
+                    <option>Monthly</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Reminder</label>
+                <select>
+                    <option>Enable</option>
+                    <option>Disable</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+</form>
+
+</div>
+
+</body>
+</html>

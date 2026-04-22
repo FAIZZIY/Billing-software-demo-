@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Reports Dashboard</title>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            background: #f4f6f9;
+        }
+
+        /* HEADER */
+        .header {
+            background: #0f172a;
+            color: white;
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header input {
+            padding: 5px;
+        }
+
+        .container {
+            padding: 20px;
+        }
+
+        /* KPI CARDS */
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+        }
+
+        .card h3 {
+            margin: 5px 0;
+        }
+
+        /* REPORT BUTTONS */
+        .reports {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .report-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+        }
+
+        .report-box:hover {
+            transform: translateY(-5px);
+        }
+
+        /* TABLE */
+        .table-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #f1f5f9;
+        }
+
+        th, td {
+            padding: 10px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+
+        .paid { color: green; }
+        .pending { color: orange; }
+        .overdue { color: red; }
+
+        /* FILTER */
+        .filter {
+            margin-bottom: 15px;
+        }
+
+        .export button {
+            margin-right: 10px;
+            padding: 5px 10px;
+            border: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- 🔵 HEADER -->
+<div class="header">
+    <h2>📊 Reports Dashboard</h2>
+
+    <div>
+        From: <input type="date">
+        To: <input type="date">
+    </div>
+</div>
+
+<div class="container">
+
+    <!-- 🔥 KPI CARDS -->
+    <div class="cards">
+        <div class="card">
+            <h4>Total Revenue</h4>
+            <h3>₹ 2,50,000</h3>
+        </div>
+
+        <div class="card">
+            <h4>Outstanding</h4>
+            <h3 style="color:red;">₹ 40,000</h3>
+        </div>
+
+        <div class="card">
+            <h4>Avg Invoice</h4>
+            <h3>₹ 2,500</h3>
+        </div>
+
+        <div class="card">
+            <h4>Top Product</h4>
+            <h3>Mobile</h3>
+        </div>
+    </div>
+
+    <!-- 📊 REPORT TYPES -->
+    <div class="reports">
+        <div class="report-box">📅 Daily Sales</div>
+        <div class="report-box">📆 Monthly Sales</div>
+        <div class="report-box">📉 Profit & Loss</div>
+        <div class="report-box">⚠ Overdue Invoices</div>
+        <div class="report-box">📊 GST Report</div>
+        <div class="report-box">📦 Inventory Aging</div>
+    </div>
+
+    <!-- 🔍 FILTER -->
+    <div class="filter">
+        <input type="text" placeholder="Search Invoice / Customer">
+    </div>
+
+    <!-- 📄 TRANSACTION TABLE -->
+    <div class="table-container">
+
+        <div class="export">
+            <button>📄 PDF</button>
+            <button>📊 Excel</button>
+            <button>📁 CSV</button>
+        </div>
+
+        <table>
+            <tr>
+                <th>Invoice ID</th>
+                <th>Customer</th>
+                <th>Items</th>
+                <th>Amount</th>
+                <th>GST</th>
+                <th>Status</th>
+                <th>Date</th>
+            </tr>
+
+            <tr>
+                <td>INV001</td>
+                <td>John</td>
+                <td>2 Items</td>
+                <td>₹ 5000</td>
+                <td>18%</td>
+                <td class="paid">Paid</td>
+                <td>05-Apr-2026</td>
+            </tr>
+
+            <tr>
+                <td>INV002</td>
+                <td>ABC Ltd</td>
+                <td>5 Items</td>
+                <td>₹ 12,000</td>
+                <td>18%</td>
+                <td class="overdue">Overdue</td>
+                <td>01-Apr-2026</td>
+            </tr>
+
+        </table>
+
+    </div>
+
+</div>
+
+</body>
+</html>

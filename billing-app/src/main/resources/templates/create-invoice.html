@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Create Invoice</title>
+
+<style>
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(to right,#eef2f7,#f8fafc);
+    margin: 0;
+}
+
+/* HEADER */
+.header {
+    background: linear-gradient(135deg,#1e3a8a,#2563eb);
+    color: white;
+    padding: 20px 30px;
+}
+
+/* LAYOUT */
+.container {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 25px;
+    padding: 25px;
+}
+
+/* CARD */
+.card {
+    background:white;
+    padding:20px;
+    border-radius:16px;
+    margin-bottom:20px;
+    border:1px solid #e5e7eb;
+    box-shadow:0 8px 20px rgba(0,0,0,0.06);
+}
+
+.section-title {
+    font-weight:bold;
+    color:#1e3a8a;
+    margin-bottom:10px;
+}
+
+.grid {
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:15px;
+}
+
+.full { grid-column: span 2; }
+
+/* INPUT */
+input, textarea {
+    width:100%;
+    padding:10px;
+    border-radius:10px;
+    border:1px solid #d1d5db;
+}
+
+/* CUSTOMER DROPDOWN */
+.suggestion-box {
+    position:absolute;
+    background:white;
+    border:1px solid #ccc;
+    border-radius:10px;
+    width:100%;
+    max-height:200px;
+    overflow-y:auto;
+    display:none;
+    z-index:1000;
+    box-shadow:0 4px 10px rgba(0,0,0,0.1);
+}
+
+/* PRODUCT DROPDOWN */
+#suggestions {
+    position:absolute;
+    background:white;
+    width:100%;
+    max-height:250px;
+    overflow-y:auto;
+    border:1px solid #d1d5db;
+    border-radius:12px;
+    box-shadow:0 8px 20px rgba(0,0,0,0.1);
+    margin-top:5px;
+    z-index:1000;
+}
+
+.product-item {
+    padding:12px;
+    border-bottom:1px solid #f1f5f9;
+    display:flex;
+    justify-content:space-between;
+    cursor:pointer;
+}
+
+.product-item:hover {
+    background:#eef2ff;
+}
+
+.product-price {
+    color:#16a34a;
+    font-weight:bold;
+}
+
+.add-new {
+    padding:12px;
+    text-align:center;
+    background:#ecfdf5;
+    color:#059669;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+/* TABLE */
+table {
+    width:100%;
+    border-collapse:collapse;
+}
+
+th {
+    background:#1e3a8a;
+    color:white;
+}
+
+th, td {
+    padding:12px;
+    border-bottom:1px solid #e5e7eb;
+    text-align:center;
+}
+
+/* SUMMARY */
+.summary {
+    position: sticky;
+    top: 20px;
+}
+
+.total-box {
+    font-size:26px;
+    font-weight:bold;
+    color:#1e40af;
+    background:#eef2ff;
+    padding:10px;
+    border-radius:10px;
+}
+</style>
+</head>
+
+<body onload="setDateTime()">
+
+<div class="header">
+    <h2>🧾 Create Invoice</h2>
+</div>
+
+<div class="container">
+
+<div>
+
+<!-- CUSTOMER -->
+<div class="card grid">
+<div class="section-title full">Customer Details</div>
+
+<input type="datetime-local" id="date">
+
+<div style="position:relative;" class="full">
+<input id="customerSearch" placeholder="Search customer">
+<div id="customerSuggestions" class="suggestion-box"></div>
+<input type="hidden" id="customerId">
+</div>
+
+<textarea id="address" placeholder="Address"></textarea>
+
+<input id="phone" placeholder="Phone">
+<input id="email" placeholder="Email">
+<input id="gst" placeholder="GST Number">
+
+</div>
+
+<!-- PRODUCT -->
+<div class="card">
+<div class="section-title">Add Products</div>
+
+<div style="position:relative;">
+<input id="productSearch" placeholder="🔍 Search product" onkeyup="searchProduct()">
+<div id="suggestions"></div>
+</div>
+
+</div>
+
+<!-- TABLE -->
+<div class="card">
+<div class="section-title">Invoice Items</div>
+
+<table id="billTable">
+<thead>
+<tr>
+<th>Name</th>
+<th>Price</th>
+<th>Qty</th>
+<th>Tax</th>
+<th>Total</th>
+<th>Remove</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+
+</div>
+
+</div>
+
+<!-- RIGHT -->
+<div class="summary">
+
+<div class="card">
+<div class="section-title">Summary</div>
+
+<input type="number" id="discount" placeholder="Discount">
+<input type="number" id="extra" placeholder="Extra">
+
+<input id="totalAmount" readonly class="total-box">
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+// DATE
+function setDateTime(){
+document.getElementById("date").value =
+new Date().toISOString().slice(0,16);
+}
+
+// ================= CUSTOMER SEARCH =================
+
+const customerInput = document.getElementById("customerSearch");
+const customerBox = document.getElementById("customerSuggestions");
+
+customerInput.addEventListener("input", function () {
+
+    let keyword = this.value;
+
+    if (keyword.length < 1) {
+        customerBox.style.display = "none";
+        return;
+    }
+
+    fetch("/api/customers/search?keyword=" + keyword)
+        .then(res => res.json())
+        .then(data => {
+
+            customerBox.innerHTML = "";
+            customerBox.style.display = "block";
+
+            data.forEach(c => {
+
+                let div = document.createElement("div");
+
+                div.style.padding = "10px";
+                div.style.cursor = "pointer";
+                div.style.borderBottom = "1px solid #eee";
+
+                div.innerHTML = `<b>${c.name}</b><br><small>${c.phone}</small>`;
+
+                div.onclick = function () {
+
+                    document.getElementById("customerSearch").value = c.name;
+                    document.getElementById("customerId").value = c.id;
+
+                    // 🔥 AUTO FILL ALL DETAILS
+                    document.getElementById("address").value = c.billingAddress || "";
+                    document.getElementById("phone").value = c.phone || "";
+                    document.getElementById("email").value = c.email || "";
+                    document.getElementById("gst").value = c.gst || "";
+
+                    customerBox.style.display = "none";
+                };
+
+                customerBox.appendChild(div);
+            });
+        });
+});
+
+// ================= PRODUCT =================
+
+let allProducts=[];
+let cart=[];
+
+fetch("/api/products")
+.then(r=>r.json())
+.then(d=>allProducts=d);
+
+function searchProduct(){
+
+let k = productSearch.value.toLowerCase();
+
+let res = allProducts.filter(p =>
+p.name.toLowerCase().includes(k)
+);
+
+suggestions.innerHTML="";
+
+res.slice(0,5).forEach(p=>{
+
+suggestions.innerHTML+=`
+<div class="product-item" onclick="addToCart(${p.id})">
+<span>${p.name}</span>
+<span class="product-price">₹ ${p.sellingPrice}</span>
+</div>`;
+});
+
+suggestions.innerHTML+=`
+<div class="add-new" onclick="window.location.href='/products'">
+➕ Add New Product
+</div>`;
+}
+
+function addToCart(id){
+let p=allProducts.find(x=>x.id===id);
+let ex=cart.find(x=>x.id===id);
+
+if(ex) ex.qty++;
+else cart.push({id:p.id,name:p.name,price:p.sellingPrice,tax:p.tax,qty:1});
+
+renderCart();
+}
+
+function renderCart(){
+let tb=document.querySelector("#billTable tbody");
+tb.innerHTML="";
+let total=0;
+
+cart.forEach((i,index)=>{
+
+let t=i.price*i.qty;
+let tax=t*i.tax/100;
+let final=t+tax;
+total+=final;
+
+tb.innerHTML+=`
+<tr>
+<td>${i.name}</td>
+<td>${i.price}</td>
+<td><input type="number" value="${i.qty}" onchange="updateQty(${index},this.value)"></td>
+<td>${i.tax}%</td>
+<td>${final.toFixed(2)}</td>
+<td><button onclick="removeItem(${index})">❌</button></td>
+</tr>`;
+});
+
+total = total - (+discount.value||0) + (+extra.value||0);
+document.getElementById("totalAmount").value = total.toFixed(2);
+}
+
+function updateQty(i,q){ cart[i].qty=+q; renderCart(); }
+function removeItem(i){ cart.splice(i,1); renderCart(); }
+
+discount.addEventListener("input",renderCart);
+extra.addEventListener("input",renderCart);
+
+</script>
+
+</body>
+</html>
